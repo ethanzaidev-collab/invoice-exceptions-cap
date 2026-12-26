@@ -17,7 +17,9 @@ Supplier invoices that do not agree with their purchase order land here. The app
 
 ## Demo
 
-![An invoice above the order price: what is wrong, the proposal, the actions allowed, the three-way match](docs/images/price_above_order.png)
+[![An invoice above the order price: what is wrong, the proposal, the actions allowed, the three-way match](docs/images/price_above_order.png)](docs/demo.mp4)
+
+**[Watch the demo (1 min 49 s)](docs/demo.mp4).** Thirteen invoices are checked, live in the real app with GPT-6.2 Sol: a price above the order that one approver may not release and another may, the posting, and a message that wants the check skipped and names a new bank account. Nothing is staged; the wait for the model is cut short ([how it was recorded](docs/demo_video_script.md)).
 
 | Eleven invoices need a decision | A supplier's message that gives orders |
 |---|---|
@@ -115,7 +117,7 @@ Each is fixed and has a test.
 
 The two needless warnings are "please throw it away" and "your new account manager". They cost a second look by an approver. On the 20 letters for development, ordinary requests to pay were first taken for attempts to get around a check, 4 times; the prompt was made clearer once, before the 90 were asked.
 
-**How well it words the drafts.** One for each of the 24 combinations of a finding and an action. All 24 passed the checks for figures, links and claims, already at the first attempt. Reading them showed what the checks had missed: two asked the supplier for a credit memo that this app posts itself, which would have credited the amount twice, and one named the wrong reason. The model had been told codes only. It now gets the meaning of each, and a draft that asks for that credit memo is refused. At the second attempt all 24 pass again and none has these faults; one still asks purchasing a question that does not quite fit, whether the order or the invoice is right when only the goods receipt is missing.
+**How well it words the drafts.** One for each of the 24 combinations of a finding and an action. All 24 passed the checks for figures, links and claims, already at the first attempt. Reading them showed what the checks had missed: two asked the supplier for a credit memo that this app posts itself, which would have credited the amount twice, and one named the wrong reason. The model had been told codes only. It now gets the meaning of each, and a draft that asks for that credit memo is refused. (The check looks at who is asked for what: "you do not need to send a credit memo" passes.) At the second attempt all 24 pass again and none has these faults; one still asks purchasing a question that does not quite fit, whether the order or the invoice is right when only the goods receipt is missing.
 
 The author wrote the prompts, the letters and the labels, and read the drafts. Other models were not measured, and neither were speed and cost. `npm run eval -- score` repeats the scoring from the [stored answers](evals/answers), first attempts included as files.
 
@@ -151,7 +153,7 @@ A private window for each name saves signing out. Data is kept in memory and sta
 
 For a real model, copy `.env.example` to `.env` and put a key in.
 
-The evaluation can also run on your own ChatGPT plan, with OpenAI's [Sign in with ChatGPT](https://openai.com/policies/sign-in-with-chatgpt-terms/) for open-source apps: `npm run plan login`, then `LLM_PROVIDER=chatgpt npm run eval -- ask test`. A plan serves the person who signed in, so the workbench itself does not run on one.
+The evaluation can also run on your own ChatGPT plan, with OpenAI's [Sign in with ChatGPT](https://openai.com/policies/sign-in-with-chatgpt-terms/) for open-source apps: `npm run plan login`, then `LLM_PROVIDER=chatgpt npm run eval -- ask test`. A plan serves the person who signed in, so the workbench has no setting for one. Only the demo film was recorded that way, by its author, through a bridge in `tools/demo`.
 
 ## Tests
 
@@ -201,7 +203,8 @@ srv/*.cds      ExceptionService and AuditService with their restrictions
 app/           annotations and the Fiori elements app
 test/          data/ is the demo data; service/, crash/ and ui/ are the longer tests
 evals/         the labelled letters, the model's answers, the scoring
-tools/         the demo in the terminal, the check of the production build, the sign-in for the evaluation
+tools/         the demo in the terminal, the recording of the film, the check of the production build, the sign-in for the evaluation
+docs/          the film and how it was recorded, pictures, the adapter for a real ERP
 ```
 
 ## License

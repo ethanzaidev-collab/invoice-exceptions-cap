@@ -67,9 +67,33 @@ describe('A draft', () => {
     assert.ok(once.text)
   })
 
+  it('of a reduction may say that no credit memo is needed, or that we issue it', async () => {
+    const situation = { action: 'POST_WITH_REDUCTION' as const, findings: ['PRICE_VARIANCE' as const], placeholders: [] }
+    const usable = async (text: string) => (await writeDraft(model({ write: { text } }), situation)).text !== null
+    for (const text of [
+      'You do not need to send a credit memo.',
+      'You don’t need to send us a credit memo, but you may object.',
+      'There is no need for you to issue a credit note.',
+      'We accept a part of the invoice and will issue a credit memo for the rest.',
+      'We do not need a credit memo from you.',
+      'No credit memo is required from you.',
+    ])
+      assert.ok(await usable(text), text)
+    for (const text of [
+      'Please send us a credit memo.',
+      'We accept a part of it, please send a credit memo for the rest.',
+      'We will post a credit memo. Please issue a credit note as well.',
+      'We need a credit memo from you.',
+      'If you do not agree, send a credit memo.',
+      'We ask you to provide a credit note.',
+    ])
+      assert.ok(!(await usable(text)), text)
+  })
+
   it('gets its figures from code, and a missing one is an error', () => {
     assert.equal(fill('{a} and {b}', { a: '1', b: '{a}' }), '1 and {a}')
     assert.throws(() => fill('{c}', { a: '1' }))
+    assert.equal(fill('{a}. See {b}.', { a: 'It is late.', b: 'us' }), 'It is late. See us.')
   })
 })
 

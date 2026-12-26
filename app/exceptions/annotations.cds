@@ -162,6 +162,11 @@ annotate ExceptionService.Exceptions with @(
   }
 );
 
+// The check opens exceptions, so the list has to be read again
+annotate ExceptionService.checkIncomingInvoices with @(
+  Common.SideEffects: { TargetEntities: ['/ExceptionService.EntityContainer/Exceptions'] }
+);
+
 annotate ExceptionService.Exceptions with actions {
   analyse  @(
     Core.OperationAvailable              : _it.canAnalyse,

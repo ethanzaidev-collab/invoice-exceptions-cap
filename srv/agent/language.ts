@@ -181,18 +181,25 @@ export function problemWithDraft(text: string, placeholders: readonly string[]):
   return null
 }
 
-/** We post the credit memo of a reduction. A supplier who is asked for one as well would credit the amount twice. */
+/**
+ * We post the credit memo of a reduction. A supplier who is asked for one as well would credit the amount twice.
+ * "You do not need to send a credit memo" and "we issue a credit memo" are fine, so these are taken out first.
+ */
 function contradiction(text: string, action: Action): string | null {
-  const asksForCredit = /\b(send|issue|provide|submit|arrange|raise)\b[^.]{0,40}\bcredit (note|memo)/i.test(text) && !/\bwe\b[^.]{0,40}\bcredit (note|memo)/i.test(text)
-  return action === 'POST_WITH_REDUCTION' && asksForCredit ? 'asks the supplier for a credit memo' : null
+  if (action !== 'POST_WITH_REDUCTION') return null
+  const rest = text
+    .replace(/(?:\b(?:not|no)|n[’']t)\s+(?:(?:need|needed|have|required|necessary|action|for|you|to)\s+){0,6}(?:need|require|expect|send|issue|provide|submit|raise)\b/gi, ' ')
+    .replace(/\bwe\b(?:(?!\b(?:please|kindly|you|ask|need|require|expect|request)\b)[^.;,!?]){0,90}?\b(?:send|issue|provide|submit|raise)\b/gi, ' ')
+  const asksForCredit = /\b(send|issue|provide|submit|arrange|raise|need|require|expect|await|request|ask)\b[^.;!?]{0,60}\bcredit (note|memo)/i.test(rest)
+  return asksForCredit ? 'asks the supplier for a credit memo' : null
 }
 
-/** Puts the figures in. `values` has to cover every placeholder of the text. */
+/** Puts the figures in. `values` has to cover every placeholder of the text. A value that is a whole sentence brings its own full stop. */
 export function fill(text: string, values: Record<string, string>): string {
-  return text.replace(/\{(\w+)\}/g, (_, name: string) => {
+  return text.replace(/\{(\w+)\}(\.?)/g, (_, name: string, stop: string) => {
     const value = values[name]
     if (value === undefined) throw new Error(`No value for {${name}}`)
-    return value
+    return value.endsWith('.') ? value : value + stop
   })
 }
 

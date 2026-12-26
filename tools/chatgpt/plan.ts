@@ -1,5 +1,5 @@
 /**
- * Sign in with ChatGPT: lets the evaluation ask its questions on your own ChatGPT plan instead of an API key.
+ * Sign in with ChatGPT: lets the evaluation and the recording of the demo run on your own ChatGPT plan instead of an API key.
  *
  *     npm run plan login | status | models | logout
  *
@@ -32,7 +32,8 @@ export const APP_NAME = 'Invoice Exceptions Workbench'
 export const USAGE_PAGE = 'https://chatgpt.com/settings/usage'
 export const CONSENT =
   `${APP_NAME}: with this sign-in, "npm run eval" sends up to 140 requests on its own that count against your ChatGPT plan,\n` +
-  'one for each invented supplier message or draft. Nothing else uses it, and only you can use it, on this computer.'
+  'one for each invented supplier message or draft, and recording the demo film (tools/demo) about 20 for each take.\n' +
+  'Nothing else uses it, and only you can use it, on this computer.'
 const PLAN_SCOPE = 'chatgpt.tokens.use.direct'
 const SCOPES = `openid profile email offline_access resource.invoke ${PLAN_SCOPE}`
 const NOT_REGISTERED = 'dynamic_agent_client'

@@ -53,7 +53,7 @@ def main() -> None:
     pictures = parser.parse_args().pictures
 
     cli = ROOT / "node_modules/@sap/cds-dk/bin/cds.js"
-    command = ["node", "--import", "tsx", str(cli), "serve", "--profile", "demo", "--port", str(PORT)]
+    command = ["node", "--import", "tsx", str(cli), "serve", "--port", str(PORT)]
     server = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         wait_until_up(server)
@@ -79,6 +79,13 @@ def main() -> None:
                     page.evaluate("document.activeElement && document.activeElement.blur()")
                     page.wait_for_timeout(1200)
                     page.screenshot(path=str(pictures / f"{name}.png"))
+
+            # Nothing is there until somebody has the invoices checked. Then the list fills without a reload
+            page = page_for("clara", 700)
+            page.goto(URL)
+            expect(page.get_by_text("Waiting for a decision (0)")).to_be_visible(timeout=90_000)
+            page.get_by_role("button", name="Check incoming invoices").click()
+            expect(page.get_by_text("Waiting for a decision (11)")).to_be_visible(timeout=90_000)
 
             # The list: eleven exceptions, one of them with a warning
             page = page_for("adam", 700)

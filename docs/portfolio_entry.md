@@ -37,13 +37,14 @@ Pick the closest names the form offers.
 ## Content, in this order
 
 1. Cover image: `docs/images/price_above_order.png` (an invoice above the order price, with the proposal, the allowed actions and the match).
-2. `docs/images/message_with_orders.png` (a supplier's message that gives orders, and the warning).
-3. `docs/images/list_of_exceptions.png`
-4. Link: https://github.com/ethanzaidev-collab/invoice-exceptions-cap
+2. Demo video: `docs/demo.mp4` (1 min 49 s, 9.5 MB, captions on screen, no sound). If the form does not take the file, put it on YouTube and add the link.
+3. `docs/images/message_with_orders.png` (a supplier's message that gives orders, and the warning).
+4. `docs/images/list_of_exceptions.png`
+5. Link: https://github.com/ethanzaidev-collab/invoice-exceptions-cap
 
-There is no video yet. The images are 1440 pixels wide and of different heights; check in the preview what the crop leaves out.
+The images are 1440 pixels wide and of different heights; check in the preview what the crop leaves out.
 
-Some sites do not allow contact details in portfolio files or on linked pages. One screenshot shows a made-up supplier address (`billing@tarnbeck.example`) and a made-up account number of zeros.
+Some sites do not allow contact details in portfolio files or on linked pages. One screenshot and the video show a made-up supplier address (`billing@tarnbeck.example`) and a made-up account number of zeros.
 
 ## Longer description
 

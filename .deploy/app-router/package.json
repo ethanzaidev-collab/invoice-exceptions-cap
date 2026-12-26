@@ -1,0 +1,12 @@
+{
+  "name": "invoice-exceptions-app-router",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Signs users in and serves the user interface",
+  "dependencies": {
+    "@sap/approuter": "^24.0.0"
+  },
+  "scripts": {
+    "start": "node node_modules/@sap/approuter/approuter.js"
+  }
+}

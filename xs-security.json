@@ -1,0 +1,30 @@
+{
+  "scopes": [
+    { "name": "$XSAPPNAME.APClerk", "description": "Work on invoice exceptions; release within the clerk limit" },
+    { "name": "$XSAPPNAME.APApprover", "description": "Release or send back invoice exceptions" },
+    { "name": "$XSAPPNAME.APAuditor", "description": "Read exceptions and the audit log" }
+  ],
+  "attributes": [
+    { "name": "CompanyCode", "description": "Company codes the user works for", "valueType": "s", "valueRequired": true }
+  ],
+  "role-templates": [
+    {
+      "name": "APClerk",
+      "description": "Accounts payable clerk",
+      "scope-references": ["$XSAPPNAME.APClerk"],
+      "attribute-references": ["CompanyCode"]
+    },
+    {
+      "name": "APApprover",
+      "description": "Approver for supplier invoices",
+      "scope-references": ["$XSAPPNAME.APApprover"],
+      "attribute-references": ["CompanyCode"]
+    },
+    {
+      "name": "APAuditor",
+      "description": "Auditor, read only",
+      "scope-references": ["$XSAPPNAME.APAuditor"],
+      "attribute-references": ["CompanyCode"]
+    }
+  ]
+}

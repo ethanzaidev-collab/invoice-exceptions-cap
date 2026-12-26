@@ -1,0 +1,13 @@
+code,name,descr
+DUPLICATE_INVOICE,Duplicate,"Same supplier, number and amount as an invoice on file"
+POSSIBLE_DUPLICATE,Number used before,"The supplier used this number before, for something that looks different"
+INVALID_LINE,Line not usable,A line has no positive quantity
+ORDER_REFERENCE_INVALID,Order reference,"The order item does not exist, or belongs to somebody else"
+CURRENCY_MISMATCH,Currency,Order and invoice are in different currencies
+UNIT_MISMATCH,Unit,Order and invoice count in different units
+NO_GOODS_RECEIPT,No goods receipt,Nothing has been received for the order item
+QUANTITY_VARIANCE,Quantity,More is invoiced than is open
+PRICE_VARIANCE,Price,The price is above the one ordered
+TAX_CODE_MISMATCH,Tax code,Order and invoice have different tax codes
+TAX_AMOUNT_MISMATCH,Tax amount,The tax does not follow from the lines
+TOTAL_MISMATCH,Total,Lines and tax do not add up to the total

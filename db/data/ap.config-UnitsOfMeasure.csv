@@ -1,0 +1,6 @@
+UnitOfMeasure,UnitOfMeasureName,DecimalPlaces
+PC,Piece,0
+M,Metre,1
+KG,Kilogram,1
+L,Litre,1
+H,Hour,2

@@ -1,0 +1,7 @@
+code,name,descr,posts
+WAIT_FOR_GOODS_RECEIPT,Wait for the goods receipt,Nothing is posted. The invoice can be checked again when goods have arrived.,false
+ASK_PURCHASING,Ask purchasing,Nothing is posted. Purchasing says whether the order or the invoice is right.,false
+POST_WITH_REDUCTION,Post with a reduction,Posts the invoice and a credit memo for whatever is above the order.,true
+POST_AS_INVOICED,Post as invoiced,Posts the full amount.,true
+RETURN_TO_SUPPLIER,Return to the supplier,Nothing is posted. The supplier has to send a corrected invoice.,false
+REJECT_DUPLICATE,Reject as a duplicate,Nothing is posted. The invoice is already on file.,false

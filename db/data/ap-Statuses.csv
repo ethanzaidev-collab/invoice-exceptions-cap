@@ -1,0 +1,11 @@
+code,name,descr,criticality,isClosed
+NEW,New,Not looked at yet,5,false
+WORKING,Being checked,The agent is reading the documents,5,false
+DECISION,Needs a decision,A proposal is waiting for a person,2,false
+SENT_BACK,Sent back,The approver wants something else,1,false
+RELEASED,Released,Approved and being carried out,5,false
+WAITING_GR,Waiting for goods,Parked until a goods receipt is posted,0,false
+PURCHASING,With purchasing,Parked until purchasing has answered,0,false
+POSTED,Posted,Posted in the ERP,3,true
+RETURNED,Returned,Sent back to the supplier,0,true
+DUPLICATE,Duplicate,Rejected because it is already on file,0,true

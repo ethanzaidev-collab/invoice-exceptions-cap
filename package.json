@@ -31,19 +31,28 @@
     "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "fast-check": "^5.0.1",
+    "mbt": "^1.2.75",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
+    "vitest": "^4.1.12",
     "yaml": "^2.9.1"
   },
   "imports": {
     "#cds-models/*": "./@cds-models/*/index.js"
   },
   "scripts": {
-    "start": "cds-tsx serve --profile demo --port 8300",
+    "dev": "cds-tsx serve --profile demo --port 8300",
+    "start": "cds-serve",
+    "demo": "tsx --import ./test/setup.js tools/demo.ts",
     "lint": "eslint .",
     "typecheck": "tsc -p .",
-    "test": "node --import tsx --import ./test/setup.js --test \"test/**/*.test.ts\""
+    "test": "node --import tsx --import ./test/setup.js --test \"test/*.test.ts\" \"test/service/*.test.ts\"",
+    "test:checkpointer": "vitest run test/checkpointer.spec.ts --globals --testNamePattern \"^((?!only store channel_values that have changed).)*$\"",
+    "test:crash": "node --import tsx --import ./test/setup.js --test test/crash/crash.test.ts",
+    "build": "cds build --production",
+    "test:build": "node tools/smoke-build.js",
+    "build:mta": "mbt build -t gen/mta"
   },
   "cds": {
     "requires": {

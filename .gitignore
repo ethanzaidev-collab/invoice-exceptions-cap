@@ -22,3 +22,5 @@ mta_archives/
 *.mtar
 Makefile_*.mta
 test-results/
+.deploy/app-router/resources/
+.deploy/app-router/node_modules/

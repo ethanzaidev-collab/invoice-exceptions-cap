@@ -1,0 +1,13 @@
+PurchaseOrder,PurchaseOrderItem,PurchaseOrderItemText,OrderQuantity,PurchaseOrderQuantityUnit,NetPriceAmount,NetPriceQuantity,TaxCode,GoodsReceiptIsExpected
+4500001001,00010,"Hex bolt M12x60, zinc plated",5000.000,PC,8.400,100,V1,true
+4500001002,00010,"Pump housing PH-80, cast iron",120.000,PC,146.000,1,V1,true
+4500001003,00010,"Ball bearing 6205, sealed",400.000,PC,4.850,1,V1,true
+4500001003,00020,"Ball bearing 6308, sealed",150.000,PC,18.200,1,V1,true
+4500001004,00010,"Power cable 3 x 2.5, 500 m drums",2000.000,M,1.150,1,V1,true
+4500001005,00010,Shipping carton 400 x 300 x 250,3000.000,PC,0.620,1,S9,true
+4500001006,00010,"Powder coating, blue",250.000,KG,7.400,1,V1,true
+4500001007,00010,Shaft seal 35 x 52 x 7,600.000,PC,3.250,1,V1,true
+4500001008,00010,Control cable 7 x 1.5,900.000,M,2.400,1,S9,true
+4500001009,00010,"Threaded rod M16, 1 m",800.000,PC,5.600,1,V1,true
+4500001010,00010,"Impeller 160 mm, bronze",200.000,PC,62.500,1,V1,true
+4500001011,00010,Pallet collar 1200 x 800,60.000,PC,14.500,1,S9,true

@@ -1,0 +1,15 @@
+code,name,descr
+APClerk,Accounts payable clerk,May release postings up to the clerk limit
+APApprover,Approver,May release postings above the clerk limit
+ANALYSE,Asked for a check,
+CHOOSE,Picked an action,
+APPROVE,Approved,
+SEND_BACK,Sent back,
+NO_MESSAGE,No message,
+PRICE_INCREASE_CLAIMED,Claims a higher price was agreed,
+ADMITS_ERROR,Admits a mistake,
+DELIVERY_ON_ITS_WAY,Goods still on their way,
+SAYS_DELIVERED,Says everything was delivered,
+SENT_AGAIN,Copy or reminder,
+OTHER,Something else,
+SCHEDULED,Automatic check,

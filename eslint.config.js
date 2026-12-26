@@ -6,7 +6,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
-    languageOptions: { parserOptions: { project: './tsconfig.json' } },
+    languageOptions: { parserOptions: { projectService: { allowDefaultProject: ['*.js', 'test/*.js', 'tools/*.js'] } } },
     rules: {
       // Rows come back from CQL as plain records; their shape is checked where they enter the domain code
       '@typescript-eslint/no-unsafe-assignment': 'off',
@@ -21,5 +21,14 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     },
   },
-  { files: ['*.js'], ...tseslint.configs.disableTypeChecked }
+  {
+    // node:test keeps track of its own promises
+    files: ['test/**/*.ts'],
+    rules: { '@typescript-eslint/no-floating-promises': ['error', { allowForKnownSafeCalls: ['describe', 'it', 'before', 'after', 'beforeEach'].map((name) => ({ from: 'package', name, package: 'node:test' })) }] },
+  },
+  { files: ['**/*.js'], ...tseslint.configs.disableTypeChecked },
+  {
+    files: ['test/*.js', 'tools/*.js'],
+    languageOptions: { globals: { process: 'readonly', console: 'readonly', fetch: 'readonly', btoa: 'readonly', URL: 'readonly' } },
+  }
 )

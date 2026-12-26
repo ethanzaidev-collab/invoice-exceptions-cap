@@ -1,0 +1,3 @@
+SupplierInvoice,FiscalYear,SupplierInvoiceItem,PurchaseOrder,PurchaseOrderItem,TaxCode,SupplierInvoiceItemAmount,QuantityInPurchaseOrderUnit,PurchaseOrderQuantityUnit
+5105600001,2026,000001,4500001005,00010,S9,1240.000,2000.000,PC
+5105600002,2026,000001,4500001006,00010,V1,1850.000,250.000,KG

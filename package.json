@@ -31,6 +31,7 @@
     "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "fast-check": "^5.0.1",
+    "jose": "^6.3.1",
     "mbt": "^1.2.75",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
@@ -50,6 +51,8 @@
     "test": "node --import tsx --import ./test/setup.js --test \"test/*.test.ts\" \"test/service/*.test.ts\"",
     "test:checkpointer": "vitest run test/checkpointer.spec.ts --globals --testNamePattern \"^((?!only store channel_values that have changed).)*$\"",
     "test:crash": "node --import tsx --import ./test/setup.js --test test/crash/crash.test.ts",
+    "eval": "tsx --env-file-if-exists=.env evals/run.ts",
+    "plan": "tsx tools/chatgpt/cli.ts",
     "build": "cds build --production",
     "test:build": "node tools/smoke-build.js",
     "build:mta": "mbt build -t gen/mta"

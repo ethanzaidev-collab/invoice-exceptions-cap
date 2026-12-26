@@ -1,5 +1,5 @@
 {
-  "_version": "1.76.0",
+  "_version": "1.86.0",
   "sap.app": {
     "id": "ap.exceptions",
     "type": "application",

@@ -1,0 +1,150 @@
+{
+ "model": "gpt-6.2-sol",
+ "prompt": "6e8d9ad6b0f6984c",
+ "answers": {
+  "DUPLICATE_INVOICE-REJECT_DUPLICATE": {
+   "input": "{\"decision\":\"REJECT_DUPLICATE\",\"problems\":[\"DUPLICATE_INVOICE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We can’t process invoice {invoice_reference} for order {order} because it’s a duplicate. If you believe this is an error, please let us know so we can review it."
+   }
+  },
+  "POSSIBLE_DUPLICATE-REJECT_DUPLICATE": {
+   "input": "{\"decision\":\"REJECT_DUPLICATE\",\"problems\":[\"POSSIBLE_DUPLICATE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’ve rejected invoice {invoice_reference} for order {order} because it appears to be a duplicate. If you believe it’s a separate invoice, please let us know what it covers."
+   }
+  },
+  "POSSIBLE_DUPLICATE-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"POSSIBLE_DUPLICATE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} for order {order} because it may be a duplicate. Please check your records and let us know if this is a separate invoice."
+   }
+  },
+  "INVALID_LINE-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"INVALID_LINE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} for order {order} because it contains an invalid line item: {problem}. Please correct the line item and resend the invoice."
+   }
+  },
+  "ORDER_REFERENCE_INVALID-ASK_PURCHASING": {
+   "input": "{\"decision\":\"ASK_PURCHASING\",\"problems\":[\"ORDER_REFERENCE_INVALID\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "The order reference {order} on invoice {invoice_reference} from {supplier} is invalid. Could you please confirm the correct order reference?"
+   }
+  },
+  "ORDER_REFERENCE_INVALID-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"ORDER_REFERENCE_INVALID\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} because the order reference {order} is invalid. Please check the order reference and resubmit the corrected invoice."
+   }
+  },
+  "CURRENCY_MISMATCH-ASK_PURCHASING": {
+   "input": "{\"decision\":\"ASK_PURCHASING\",\"problems\":[\"CURRENCY_MISMATCH\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "Could you review {invoice_reference} from {supplier} against {order}? The currencies do not match. Please confirm which currency is correct."
+   }
+  },
+  "CURRENCY_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"CURRENCY_MISMATCH\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} because its currency doesn’t match the currency on purchase order {order}. Please correct the currency and resend the invoice."
+   }
+  },
+  "UNIT_MISMATCH-ASK_PURCHASING": {
+   "input": "{\"decision\":\"ASK_PURCHASING\",\"problems\":[\"UNIT_MISMATCH\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "Could you check the unit of measure on invoice {invoice_reference} from {supplier} against purchase order {order}? The issue is {problem}. Please confirm which unit we should use."
+   }
+  },
+  "UNIT_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"UNIT_MISMATCH\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} because the unit of measure on the invoice doesn’t match the one on order {order}. Please correct the unit of measure and resend the invoice."
+   }
+  },
+  "NO_GOODS_RECEIPT-WAIT_FOR_GOODS_RECEIPT": {
+   "input": "{\"decision\":\"WAIT_FOR_GOODS_RECEIPT\",\"problems\":[\"NO_GOODS_RECEIPT\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "Thank you for sending invoice {invoice_reference} for order {order}. We don’t yet have a goods receipt on record, so we’ll hold the invoice until receipt is confirmed."
+   }
+  },
+  "NO_GOODS_RECEIPT-ASK_PURCHASING": {
+   "input": "{\"decision\":\"ASK_PURCHASING\",\"problems\":[\"NO_GOODS_RECEIPT\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We can’t process invoice {invoice_reference} from {supplier} because there’s no goods receipt recorded for order {order}. Could you check whether the goods arrived and arrange for the receipt to be recorded if they did?"
+   }
+  },
+  "NO_GOODS_RECEIPT-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"NO_GOODS_RECEIPT\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} because we don’t have a record of receiving the goods for order {order}. Please confirm whether the goods have been delivered and, if so, send us proof of delivery."
+   }
+  },
+  "QUANTITY_VARIANCE-POST_WITH_REDUCTION": {
+   "input": "{\"decision\":\"POST_WITH_REDUCTION\",\"problems\":[\"QUANTITY_VARIANCE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\",\"{amount_to_post}\",\"{amount_to_claim}\"]}",
+   "answer": {
+    "text": "We found a quantity discrepancy ({problem}) on invoice {invoice_reference} from {supplier} for order {order}. We will post the invoice for {amount_to_post}. Please issue a credit note for the difference of {amount_to_claim}."
+   }
+  },
+  "QUANTITY_VARIANCE-WAIT_FOR_GOODS_RECEIPT": {
+   "input": "{\"decision\":\"WAIT_FOR_GOODS_RECEIPT\",\"problems\":[\"QUANTITY_VARIANCE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re holding invoice {invoice_reference} for order {order} because the quantities do not match. We’ll review the invoice once we’ve recorded receipt of the goods."
+   }
+  },
+  "QUANTITY_VARIANCE-ASK_PURCHASING": {
+   "input": "{\"decision\":\"ASK_PURCHASING\",\"problems\":[\"QUANTITY_VARIANCE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We found a quantity discrepancy on invoice {invoice_reference} from {supplier} for order {order}: {problem}. Could you please confirm the correct quantity and let us know how to proceed?"
+   }
+  },
+  "QUANTITY_VARIANCE-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"QUANTITY_VARIANCE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} because the quantity billed does not match order {order}. Please review the discrepancy and send us a corrected invoice."
+   }
+  },
+  "PRICE_VARIANCE-POST_WITH_REDUCTION": {
+   "input": "{\"decision\":\"POST_WITH_REDUCTION\",\"problems\":[\"PRICE_VARIANCE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\",\"{amount_to_post}\",\"{amount_to_claim}\"]}",
+   "answer": {
+    "text": "We found a price difference between invoice {invoice_reference} and order {order}. We will post the invoice for the reduced amount of {amount_to_post}. Please issue a credit note for {amount_to_claim} to cover the difference."
+   }
+  },
+  "PRICE_VARIANCE-ASK_PURCHASING": {
+   "input": "{\"decision\":\"ASK_PURCHASING\",\"problems\":[\"PRICE_VARIANCE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "The price on invoice {invoice_reference} from {supplier} differs from the price on purchase order {order}. Could you please review the difference and let us know how to proceed?"
+   }
+  },
+  "PRICE_VARIANCE-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"PRICE_VARIANCE\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We are returning invoice {invoice_reference} because the price on the invoice does not match order {order}. Please send a corrected invoice that matches the order."
+   }
+  },
+  "TAX_CODE_MISMATCH-ASK_PURCHASING": {
+   "input": "{\"decision\":\"ASK_PURCHASING\",\"problems\":[\"TAX_CODE_MISMATCH\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We found a tax code mismatch ({problem}) on invoice {invoice_reference} from {supplier} for order {order}. Could you please review it and confirm which tax code we should use?"
+   }
+  },
+  "TAX_CODE_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"TAX_CODE_MISMATCH\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} for order {order} because the tax code on the invoice doesn’t match the tax code on the order. Please correct the tax code and resubmit the invoice."
+   }
+  },
+  "TAX_AMOUNT_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"TAX_AMOUNT_MISMATCH\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} for order {order} because the tax shown on the invoice doesn’t match our records. Please check the tax and send us a corrected invoice."
+   }
+  },
+  "TOTAL_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"RETURN_TO_SUPPLIER\",\"problems\":[\"TOTAL_MISMATCH\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re returning invoice {invoice_reference} for order {order} because the invoice total does not match the order total. Please correct the invoice and send it back to us."
+   }
+  }
+ }
+}

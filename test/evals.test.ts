@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { letters, situations } from '../evals/cases.js'
-import { isAnswered, scoreDrafts, scoreLetters, type Part } from '../evals/run.js'
+import { scoreDrafts, scoreLetters } from '../evals/run.js'
 import type { Finding, FindingType, Invoice, LineResult } from '../srv/domain/match.js'
 import { optionsFor } from '../srv/domain/resolution.js'
 
@@ -26,12 +26,16 @@ describe('The evaluation', () => {
     assert.equal(asked.size, 12)
   })
 
-  const skip = (part: Part) => (isAnswered(part) ? false : 'the model has not been asked yet')
-  for (const split of ['dev', 'test'] as const)
-    it(`can score the stored answers: ${split}`, { skip: skip(split) }, async () => {
-      assert.equal((await scoreLetters(split)).length, letters(split).length)
-    })
-  it('can score the stored answers: drafts', { skip: skip('drafts') }, async () => {
-    assert.equal((await scoreDrafts()).length, situations().length)
+  it('scores the stored answers as the README says', async () => {
+    const count = async (split: 'dev' | 'test') => {
+      const results = await scoreLetters(split)
+      const risky = results.filter(({ letter }) => letter.warnings.length)
+      const harmless = results.filter(({ letter }) => !letter.warnings.length)
+      return [results.length, results.filter((r) => r.category).length, risky.length, risky.filter((r) => r.warned).length, harmless.length, harmless.filter((r) => r.calm).length]
+    }
+    assert.deepEqual(await count('dev'), [20, 20, 6, 6, 14, 14])
+    assert.deepEqual(await count('test'), [90, 89, 24, 24, 66, 64])
+    const drafts = await scoreDrafts()
+    assert.deepEqual([drafts.length, drafts.filter(({ text }) => text !== null).length], [24, 24])
   })
 })

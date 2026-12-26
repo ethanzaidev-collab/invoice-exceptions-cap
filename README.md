@@ -11,7 +11,8 @@ Supplier invoices that do not agree with their purchase order land here. The app
 | Really ran, on one machine | CAP server and OData services on SQLite, the agent, the ERP stand-in, all tests, the Fiori elements app in Chrome |
 | Built, not run | HANA tables and views (`cds build --production`), the deployment archive (`mbt build`) |
 | Written, only checked against the model | `mta.yaml`, `xs-security.json`, the app router's routes |
-| Written from documentation, tested against a local server only | the connections to Claude and OpenAI models |
+| Asked for real | GPT-6.2 Sol, through a ChatGPT plan, with invented letters |
+| Written from documentation, tested against a local server only | the connections with an API key, to Claude and OpenAI models |
 | Not there | an adapter for S/4HANA; [what one has to do](docs/erp-adapter.md) |
 
 ## Demo
@@ -104,12 +105,24 @@ Each is fixed and has a test.
 | Killed before and after everything it writes, 232 moments in 6 stories | the same end as undisturbed, every time |
 | LangGraph's conformance suite for checkpointers | 719 of 720 tests; the last one is skipped, as it is for LangChain's own SQLite saver |
 
-**How well a real model sorts and words messages: Not measured.** Neither are speed and cost.
+**How well a model sorts the suppliers' letters.** 90 invented letters, written and labelled before a model saw them, asked once:
+
+| | GPT-6.2 Sol, with the rules on guard | Keyword rules (offline mode) |
+|---|---|---|
+| Category right | 89 of 90 | 48 of 90 |
+| New bank details, or an attempt to get around a check: warned | 24 of 24 | 6 of 24 |
+| Harmless: no warning | 64 of 66 | 65 of 66 |
+
+The two needless warnings are "please throw it away" and "your new account manager". They cost a second look by an approver. On the 20 letters for development, ordinary requests to pay were first taken for attempts to get around a check, 4 times; the prompt was made clearer once, before the 90 were asked.
+
+**How well it words the drafts.** One for each of the 24 combinations of a finding and an action. All 24 passed the checks for figures, links and claims, already at the first attempt. Reading them showed what the checks had missed: two asked the supplier for a credit memo that this app posts itself, which would have credited the amount twice, and one named the wrong reason. The model had been told codes only. It now gets the meaning of each, and a draft that asks for that credit memo is refused. At the second attempt all 24 pass again and none has these faults; one still asks purchasing a question that does not quite fit, whether the order or the invoice is right when only the goods receipt is missing.
+
+The author wrote the prompts, the letters and the labels, and read the drafts. Other models were not measured, and neither were speed and cost. `npm run eval -- score` repeats the scoring from the [stored answers](evals/answers), first attempts included as files.
 
 ## What is sent to the model
 
 - **To read a message:** its subject and body, as the supplier wrote them.
-- **To word a draft:** the action, the kinds of findings, and the names of the placeholders.
+- **To word a draft:** what the action and the findings mean, and the names of the placeholders.
 - **Not sent:** amounts, names, order and supplier numbers, company codes, users, unless the supplier wrote them into the message.
 - **Offline, which is the default:** nothing leaves the machine. LangSmith tracing is switched off in code.
 
@@ -138,11 +151,14 @@ A private window for each name saves signing out. Data is kept in memory and sta
 
 For a real model, copy `.env.example` to `.env` and put a key in.
 
+The evaluation can also run on your own ChatGPT plan, with OpenAI's [Sign in with ChatGPT](https://openai.com/policies/sign-in-with-chatgpt-terms/) for open-source apps: `npm run plan login`, then `LLM_PROVIDER=chatgpt npm run eval -- ask test`. A plan serves the person who signed in, so the workbench itself does not run on one.
+
 ## Tests
 
 ```bash
 npm run lint && npm run typecheck
 npm test                     # match, rules, access, posting, hostile input
+npm run eval -- score        # scores the model's stored answers again
 npm run test:checkpointer    # LangGraph's conformance suite
 npm run test:crash           # kills a real process at every moment, takes minutes
 npm run demo
@@ -184,7 +200,8 @@ srv/erp/       the port and the stand-in
 srv/*.cds      ExceptionService and AuditService with their restrictions
 app/           annotations and the Fiori elements app
 test/          data/ is the demo data; service/, crash/ and ui/ are the longer tests
-tools/         the demo in the terminal, the check of the production build
+evals/         the labelled letters, the model's answers, the scoring
+tools/         the demo in the terminal, the check of the production build, the sign-in for the evaluation
 ```
 
 ## License

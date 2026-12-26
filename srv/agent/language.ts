@@ -79,6 +79,30 @@ export function readingPrompt(messages: SupplierMessage[]): Prompt {
   }
 }
 
+/** The codes say too little: told only POST_WITH_REDUCTION, a model asked the supplier for the credit memo we post ourselves. */
+const DECISIONS: Record<Action, string> = {
+  WAIT_FOR_GOODS_RECEIPT: 'We keep the invoice and look at it again when the goods are booked in. The supplier may send a proof of delivery.',
+  ASK_PURCHASING: 'We ask purchasing whether the order or the invoice is right.',
+  POST_WITH_REDUCTION: 'We accept a part of the invoice and deduct the rest with a credit memo that we post ourselves. The supplier has nothing to send, and can object.',
+  POST_AS_INVOICED: 'We accept the invoice as it is.',
+  RETURN_TO_SUPPLIER: 'We do not process this invoice. The supplier has to send a corrected one.',
+  REJECT_DUPLICATE: 'We do not process this copy, because we have the invoice already. The supplier has nothing to do.',
+}
+const PROBLEMS: Record<FindingType, string> = {
+  DUPLICATE_INVOICE: 'the same invoice is already on file',
+  POSSIBLE_DUPLICATE: 'the invoice number was used before, on an invoice with other data',
+  INVALID_LINE: 'a line of the invoice cannot be used, or there is none',
+  ORDER_REFERENCE_INVALID: 'the order named on the invoice does not exist, was deleted, or belongs to another company or supplier',
+  CURRENCY_MISMATCH: 'the invoice is in another currency than the order',
+  UNIT_MISMATCH: 'the invoice counts in another unit than the order',
+  NO_GOODS_RECEIPT: 'no goods are booked in for the order yet',
+  QUANTITY_VARIANCE: 'more is invoiced than was received and not yet invoiced',
+  PRICE_VARIANCE: 'the price is higher than in the order',
+  TAX_CODE_MISMATCH: 'the tax code is not the one of the order',
+  TAX_AMOUNT_MISMATCH: 'the tax on the invoice is not what the tax rate gives',
+  TOTAL_MISMATCH: 'the lines and the tax of the invoice do not add up to its total',
+}
+
 export function draftingPrompt(situation: DraftSituation): Prompt {
   return {
     system: [
@@ -88,11 +112,12 @@ export function draftingPrompt(situation: DraftSituation): Prompt {
         : 'It goes to the supplier who sent the invoice.',
       'Two to four sentences, plain English, polite, no greeting line, no signature.',
       'Do not write any number, amount, date, link or address. Where one is needed, use a placeholder from the list, in curly braces, spelled exactly as given.',
+      'Say what the decision says and nothing beyond it. Where {problem} is on the list, it stands for one or more whole sentences with the details: put it on its own, not inside a sentence.',
       'Do not promise a payment date and do not say that anything was already paid.',
     ].join('\n'),
     user: JSON.stringify({
-      decision: situation.action,
-      problems: situation.findings,
+      decision: DECISIONS[situation.action],
+      problems: situation.findings.map((finding) => PROBLEMS[finding]),
       placeholders: situation.placeholders.map((name) => `{${name}}`),
     }),
   }
@@ -130,7 +155,7 @@ export async function writeDraft(
   if (!model) return { text: null, writtenBy: 'prepared text (offline)' }
   try {
     const { text } = Draft.parse(await model.write(draftingPrompt(situation)))
-    const problem = problemWithDraft(text, situation.placeholders)
+    const problem = problemWithDraft(text, situation.placeholders) ?? contradiction(text, situation.action)
     if (problem) return { text: null, writtenBy: 'prepared text', failure: `Draft refused: ${problem}` }
     return { text: text.trim(), writtenBy: model.name }
   } catch (error) {
@@ -154,6 +179,12 @@ export function problemWithDraft(text: string, placeholders: readonly string[]):
   if (/\b(have|has|been|was|were|already)\s+(\w+\s+)?(paid|transferred|settled|remitted)\b/i.test(rest)) return 'claims a payment'
   if (/[\p{Cc}\p{Cf}]/u.test(rest.replace(/\n/g, ''))) return 'a control character'
   return null
+}
+
+/** We post the credit memo of a reduction. A supplier who is asked for one as well would credit the amount twice. */
+function contradiction(text: string, action: Action): string | null {
+  const asksForCredit = /\b(send|issue|provide|submit|arrange|raise)\b[^.]{0,40}\bcredit (note|memo)/i.test(text) && !/\bwe\b[^.]{0,40}\bcredit (note|memo)/i.test(text)
+  return action === 'POST_WITH_REDUCTION' && asksForCredit ? 'asks the supplier for a credit memo' : null
 }
 
 /** Puts the figures in. `values` has to cover every placeholder of the text. */

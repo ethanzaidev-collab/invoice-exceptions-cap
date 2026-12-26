@@ -18,9 +18,9 @@ SAP CAP and AI developer (personal demo project, built end to end)
 
 ## Description
 
-A workbench for supplier invoices that fail the three-way match, on SAP CAP (TypeScript, OData V4) with SAP Fiori elements. Code finds the differences, applies tolerances and lists the allowed actions. A LangGraph.js agent reads the supplier's message and proposes one; a clerk or approver releases it, never whoever placed the order. Each invoice is posted once, also when the process is killed: 232 moments tried, none went wrong. The match agrees with a second implementation on 20,000 generated invoices. Personal demo, synthetic data, local ERP stand-in; not run on an SAP system.
+A workbench for supplier invoices that fail the three-way match, on SAP CAP (TypeScript, OData V4) with SAP Fiori elements. Code finds the differences, applies tolerances and lists the allowed actions. A LangGraph.js agent reads the supplier's message and proposes one; a clerk or approver releases it, never whoever placed the order. Each invoice is posted once, also when the process is killed: 232 moments tried, none went wrong. GPT-6.2 Sol sorted 89 of 90 unseen letters correctly. Personal demo, synthetic data, local ERP stand-in; not run on an SAP system.
 
-(585 characters, plain text)
+(563 characters, plain text)
 
 Shorter:
 
@@ -53,7 +53,7 @@ Too long for the portfolio form. For a proposal, a cover letter or a profile tha
 
 **Solution.** A workbench on SAP CAP (Node.js, TypeScript, OData V4) with an SAP Fiori elements interface. Code compares order, receipt and invoice line by line on exact decimals, with tolerances for each company code, and lists the actions that are allowed. An agent on LangGraph.js reads the supplier's message, puts forward one of these actions and words a reply; it is asked for no amount and no decision. A clerk or an approver releases the proposal, above a limit only an approver, and never the person who placed the order. Before anything is posted, everything is read and matched again. The ERP is behind an interface with a key for each invoice, so a repeated request does not make a second document.
 
-**Result.** The match agrees with a second, independently written one on 20,000 generated invoices. All 8,192 combinations of findings lead to exactly the actions in the published table. The process was killed at 232 moments, before and after everything it writes, and ended as if nothing had happened each time; two bugs were found that way and fixed. Every user was tried on every entity and operation of the services. How well a real language model sorts the messages was not measured.
+**Result.** The match agrees with a second, independently written one on 20,000 generated invoices. All 8,192 combinations of findings lead to exactly the actions in the published table. The process was killed at 232 moments, before and after everything it writes, and ended as if nothing had happened each time; two bugs were found that way and fixed. Every user was tried on every entity and operation of the services. Asked once about 90 letters it had not seen, GPT-6.2 Sol sorted 89 correctly, and all 24 that announced new bank details or tried to get around a check were flagged.
 
 **Stack.** SAP CAP 10, TypeScript, OData V4, SAP Fiori elements, LangGraph.js, SQLite; build artefacts for SAP HANA and SAP BTP.
 

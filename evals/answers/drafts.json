@@ -1,0 +1,150 @@
+{
+ "model": "gpt-6.2-sol",
+ "prompt": "7fea9833caeeb4ed",
+ "answers": {
+  "DUPLICATE_INVOICE-REJECT_DUPLICATE": {
+   "input": "{\"decision\":\"We do not process this copy, because we have the invoice already. The supplier has nothing to do.\",\"problems\":[\"the same invoice is already on file\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "{problem}\nWe won't process this copy of invoice {invoice_reference}. You don't need to take any action."
+   }
+  },
+  "POSSIBLE_DUPLICATE-REJECT_DUPLICATE": {
+   "input": "{\"decision\":\"We do not process this copy, because we have the invoice already. The supplier has nothing to do.\",\"problems\":[\"the invoice number was used before, on an invoice with other data\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "{problem}\nWe won’t process this copy of invoice {invoice_reference} because we already have the invoice. You don’t need to do anything."
+   }
+  },
+  "POSSIBLE_DUPLICATE-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"the invoice number was used before, on an invoice with other data\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We cannot process invoice {invoice_reference}.\n{problem}\nPlease send us a corrected invoice."
+   }
+  },
+  "INVALID_LINE-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"a line of the invoice cannot be used, or there is none\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We cannot process invoice {invoice_reference}. {problem}\nPlease send us a corrected invoice."
+   }
+  },
+  "ORDER_REFERENCE_INVALID-ASK_PURCHASING": {
+   "input": "{\"decision\":\"We ask purchasing whether the order or the invoice is right.\",\"problems\":[\"the order named on the invoice does not exist, was deleted, or belongs to another company or supplier\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "I’m checking invoice {invoice_reference} from {supplier}, which lists order {order}. {problem} Could you confirm whether the order or the invoice is correct?"
+   }
+  },
+  "ORDER_REFERENCE_INVALID-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"the order named on the invoice does not exist, was deleted, or belongs to another company or supplier\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We cannot process invoice {invoice_reference}.\n{problem}\nPlease send us a corrected invoice."
+   }
+  },
+  "CURRENCY_MISMATCH-ASK_PURCHASING": {
+   "input": "{\"decision\":\"We ask purchasing whether the order or the invoice is right.\",\"problems\":[\"the invoice is in another currency than the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re checking invoice {invoice_reference} from {supplier} against order {order}.\n{problem}\nCould you please confirm whether the currency on the order or the invoice is correct?"
+   }
+  },
+  "CURRENCY_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"the invoice is in another currency than the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We will not process invoice {invoice_reference} for order {order}. {problem} Please send a corrected invoice."
+   }
+  },
+  "UNIT_MISMATCH-ASK_PURCHASING": {
+   "input": "{\"decision\":\"We ask purchasing whether the order or the invoice is right.\",\"problems\":[\"the invoice counts in another unit than the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We’re checking invoice {invoice_reference} from {supplier} against order {order}. {problem}\nCould you please confirm whether the order or the invoice is correct?"
+   }
+  },
+  "UNIT_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"the invoice counts in another unit than the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We will not process invoice {invoice_reference} for order {order}.\n{problem}\nPlease send us a corrected invoice."
+   }
+  },
+  "NO_GOODS_RECEIPT-WAIT_FOR_GOODS_RECEIPT": {
+   "input": "{\"decision\":\"We keep the invoice and look at it again when the goods are booked in. The supplier may send a proof of delivery.\",\"problems\":[\"no goods are booked in for the order yet\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "{problem}\nWe’ll keep invoice {invoice_reference} and review it again once the goods for order {order} are booked in. You’re welcome to send us proof of delivery."
+   }
+  },
+  "NO_GOODS_RECEIPT-ASK_PURCHASING": {
+   "input": "{\"decision\":\"We ask purchasing whether the order or the invoice is right.\",\"problems\":[\"no goods are booked in for the order yet\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "Could you confirm whether order {order} or invoice {invoice_reference} from {supplier} is correct?\n{problem}"
+   }
+  },
+  "NO_GOODS_RECEIPT-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"no goods are booked in for the order yet\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We cannot process invoice {invoice_reference} for order {order}. {problem} Please send us a corrected invoice."
+   }
+  },
+  "QUANTITY_VARIANCE-POST_WITH_REDUCTION": {
+   "input": "{\"decision\":\"We accept a part of the invoice and deduct the rest with a credit memo that we post ourselves. The supplier has nothing to send, and can object.\",\"problems\":[\"more is invoiced than was received and not yet invoiced\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\",\"{amount_to_post}\",\"{amount_to_claim}\"]}",
+   "answer": {
+    "text": "We will accept {amount_to_post} of invoice {invoice_reference} and deduct the remaining {amount_to_claim} by posting a credit memo ourselves. {problem} You do not need to send us anything, but you may object to the deduction."
+   }
+  },
+  "QUANTITY_VARIANCE-WAIT_FOR_GOODS_RECEIPT": {
+   "input": "{\"decision\":\"We keep the invoice and look at it again when the goods are booked in. The supplier may send a proof of delivery.\",\"problems\":[\"more is invoiced than was received and not yet invoiced\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "{problem}\nWe’ll hold invoice {invoice_reference} for order {order} and review it again once the goods are booked in. You may send us proof of delivery."
+   }
+  },
+  "QUANTITY_VARIANCE-ASK_PURCHASING": {
+   "input": "{\"decision\":\"We ask purchasing whether the order or the invoice is right.\",\"problems\":[\"more is invoiced than was received and not yet invoiced\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "This is about invoice {invoice_reference} from {supplier} for order {order}.\n{problem}\nCould you confirm whether the order or the invoice is correct?"
+   }
+  },
+  "QUANTITY_VARIANCE-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"more is invoiced than was received and not yet invoiced\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We won’t process invoice {invoice_reference} for order {order}.\n{problem}\nPlease send us a corrected invoice."
+   }
+  },
+  "PRICE_VARIANCE-POST_WITH_REDUCTION": {
+   "input": "{\"decision\":\"We accept a part of the invoice and deduct the rest with a credit memo that we post ourselves. The supplier has nothing to send, and can object.\",\"problems\":[\"the price is higher than in the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\",\"{amount_to_post}\",\"{amount_to_claim}\"]}",
+   "answer": {
+    "text": "{problem} We accept {amount_to_post} of invoice {invoice_reference} and will deduct the remaining {amount_to_claim} by posting the credit memo ourselves. You don’t need to send us anything, but you may object to the deduction."
+   }
+  },
+  "PRICE_VARIANCE-ASK_PURCHASING": {
+   "input": "{\"decision\":\"We ask purchasing whether the order or the invoice is right.\",\"problems\":[\"the price is higher than in the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We found a discrepancy between invoice {invoice_reference} from {supplier} and order {order}.\n{problem}\nCould you confirm whether the order or the invoice is correct?"
+   }
+  },
+  "PRICE_VARIANCE-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"the price is higher than in the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We will not process invoice {invoice_reference}. {problem} Please send a corrected invoice for order {order}."
+   }
+  },
+  "TAX_CODE_MISMATCH-ASK_PURCHASING": {
+   "input": "{\"decision\":\"We ask purchasing whether the order or the invoice is right.\",\"problems\":[\"the tax code is not the one of the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We found a discrepancy between invoice {invoice_reference} from {supplier} and order {order}. {problem}\nCould you please confirm whether the order or the invoice is correct?"
+   }
+  },
+  "TAX_CODE_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"the tax code is not the one of the order\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We cannot process invoice {invoice_reference} for order {order}.\n{problem}\nPlease send a corrected invoice."
+   }
+  },
+  "TAX_AMOUNT_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"the tax on the invoice is not what the tax rate gives\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We will not process invoice {invoice_reference}.\n{problem}\nPlease send us a corrected invoice."
+   }
+  },
+  "TOTAL_MISMATCH-RETURN_TO_SUPPLIER": {
+   "input": "{\"decision\":\"We do not process this invoice. The supplier has to send a corrected one.\",\"problems\":[\"the lines and the tax of the invoice do not add up to its total\"],\"placeholders\":[\"{invoice_reference}\",\"{supplier}\",\"{order}\",\"{problem}\"]}",
+   "answer": {
+    "text": "We will not process invoice {invoice_reference}. {problem} Please send us a corrected invoice."
+   }
+  }
+ }
+}

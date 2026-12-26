@@ -19,8 +19,8 @@ const millionths = (value: Dec): bigint => {
 }
 
 describe('Dec', () => {
-  it('adds, subtracts and compares without losing a digit', () => {
-    fc.assert(
+  it('adds, subtracts and compares without losing a digit', async () => {
+    await fc.assert(
       fc.property(decimal, decimal, (a, b) => {
         const [x, y] = [Dec.of(a.text), Dec.of(b.text)]
         assert.equal(millionths(x.plus(y)), a.millionths + b.millionths)
@@ -31,8 +31,8 @@ describe('Dec', () => {
     )
   })
 
-  it('rounds a quotient to the nearest, and halves away from zero', () => {
-    fc.assert(
+  it('rounds a quotient to the nearest, and halves away from zero', async () => {
+    await fc.assert(
       fc.property(decimal, decimal, fc.integer({ min: 0, max: 4 }), (a, b, digits) => {
         fc.pre(b.millionths !== 0n)
         const rounded = Dec.divide(Dec.of(a.text), Dec.of(b.text), digits)

@@ -9,7 +9,6 @@ import {
   type MatchInput,
   type OrderItem,
   type OtherInvoice,
-  type ToleranceLimit,
 } from '../srv/domain/match.js'
 import { expectedMatch } from './match-oracle.js'
 
@@ -352,15 +351,15 @@ describe('Against the second implementation', () => {
         })),
         otherInvoices: [],
         settings: {
-          tolerances: Object.fromEntries(Object.entries(tolerances).filter(([, value]) => value)) as Record<string, ToleranceLimit>,
+          tolerances: Object.fromEntries(Object.entries(tolerances).filter(([, value]) => value)),
           taxRates: { V0: '0', V1: '19', S9: '9' },
         },
       }
     })
 
-  it('finds the same differences and accepts the same amounts', () => {
+  it('finds the same differences and accepts the same amounts', async () => {
     const seen = new Map<string, number>()
-    fc.assert(
+    await fc.assert(
       fc.property(scenario, (input) => {
         const digits = minorUnits(input.invoice.currency)
         const { findings, lines } = matchInvoice(input)

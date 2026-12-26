@@ -73,7 +73,7 @@ With several findings, all of them have to allow a posting.
 |---|---|
 | The model gets an amount or an action wrong | It is asked for neither. It returns one of seven categories and two warnings, and a text with placeholders. |
 | A draft states a figure, a link, bank details, or that something was paid | It is refused, and a prepared text takes its place. |
-| A supplier's message gives orders or new bank details | It cannot change the options or the amounts. Keyword rules and the model look for it; either one is enough for a warning, and then an approver is needed, however small the amount. |
+| A supplier's message gives orders or new bank details | It cannot change the options or the amounts. Keyword rules and the model look for it; either one is enough for a warning, and then nothing is posted without an approver, however small the amount. |
 | Somebody approves their own order | The order carries an ERP user, the sign-in another name. A table connects the two. Whoever is not in it cannot release anything. |
 | An approver approves their own proposal | Refused, even with both roles. |
 | Somebody approves what they have not seen | The approval names a version (`If-Match`). A wildcard is not accepted. |

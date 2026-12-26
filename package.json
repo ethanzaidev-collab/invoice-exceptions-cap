@@ -1,0 +1,163 @@
+{
+  "name": "invoice-exceptions-cap",
+  "version": "1.0.0",
+  "description": "Accounts-payable exception workbench on SAP CAP: three-way match in code, a LangGraph.js agent that proposes, a person who approves.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@cap-js/hana": "^3.2.0",
+    "@langchain/anthropic": "^1.6.12",
+    "@langchain/core": "^1.5.7",
+    "@langchain/langgraph": "^1.8.2",
+    "@langchain/langgraph-checkpoint": "^1.2.3",
+    "@langchain/openai": "^1.9.1",
+    "@sap/cds": "^10.2.3",
+    "@sap/xssec": "^4.16.0",
+    "express": "^4.22.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2",
+    "@cap-js/cds-typer": "^0.41.2",
+    "@cap-js/cds-types": "^0.20.0",
+    "@cap-js/sqlite": "^3.1.3",
+    "@eslint/js": "^10.0.1",
+    "@langchain/langgraph-checkpoint-validation": "^1.2.1",
+    "@sap/cds-dk": "^10.2.2",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "yaml": "^2.9.1"
+  },
+  "imports": {
+    "#cds-models/*": "./@cds-models/*/index.js"
+  },
+  "scripts": {
+    "start": "cds-tsx serve --profile demo --port 8300",
+    "lint": "eslint .",
+    "typecheck": "tsc -p .",
+    "test": "node --import tsx --import ./test/setup.js --test \"test/**/*.test.ts\""
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        },
+        "pool": {
+          "max": 1
+        }
+      },
+      "erp": {
+        "impl": "srv/erp/stand-in"
+      },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "clara": {
+            "roles": [
+              "APClerk"
+            ],
+            "attr": {
+              "CompanyCode": [
+                "DE10",
+                "SG10"
+              ]
+            }
+          },
+          "adam": {
+            "roles": [
+              "APApprover"
+            ],
+            "attr": {
+              "CompanyCode": [
+                "DE10",
+                "SG10"
+              ]
+            }
+          },
+          "bruno": {
+            "roles": [
+              "APApprover"
+            ],
+            "attr": {
+              "CompanyCode": [
+                "DE10",
+                "SG10"
+              ]
+            }
+          },
+          "carla": {
+            "roles": [
+              "APClerk",
+              "APApprover"
+            ],
+            "attr": {
+              "CompanyCode": [
+                "DE10"
+              ]
+            }
+          },
+          "sven": {
+            "roles": [
+              "APApprover"
+            ],
+            "attr": {
+              "CompanyCode": [
+                "SG10"
+              ]
+            }
+          },
+          "iris": {
+            "roles": [
+              "APAuditor"
+            ],
+            "attr": {
+              "CompanyCode": [
+                "DE10",
+                "SG10"
+              ]
+            }
+          },
+          "otto": {
+            "roles": [
+              "APApprover"
+            ],
+            "attr": {
+              "CompanyCode": [
+                "DE10"
+              ]
+            }
+          },
+          "nina": {
+            "roles": []
+          },
+          "*": false
+        }
+      },
+      "[production]": {
+        "db": {
+          "kind": "hana"
+        },
+        "auth": "xsuaa",
+        "erp": false
+      }
+    },
+    "ap": {
+      "checkOnStart": false
+    },
+    "[demo]": {
+      "ap": {
+        "checkOnStart": true
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Local working files: never publish these
+AGENTS.md
+CLAUDE.md
+DEV_GUIDE.md
+STATUS.md
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+
+# Local data
+var/
+*.log
+
+# Built or generated
+gen/
+@cds-models/
+mta_archives/
+*.mtar
+Makefile_*.mta
+test-results/

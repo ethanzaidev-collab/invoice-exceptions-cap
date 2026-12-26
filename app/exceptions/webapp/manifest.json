@@ -1,0 +1,249 @@
+{
+  "_version": "1.76.0",
+  "sap.app": {
+    "id": "ap.exceptions",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+    "dataSources": {
+      "main": {
+        "uri": "/odata/v4/exceptions/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "manage": {
+          "semanticObject": "InvoiceException",
+          "action": "manage",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": true,
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "dependencies": {
+      "minUI5Version": "1.148.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.templates": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "ap.exceptions.i18n.i18n",
+          "supportedLocales": [
+            ""
+          ],
+          "fallbackLocale": ""
+        }
+      },
+      "": {
+        "dataSource": "main",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      }
+    },
+    "routing": {
+      "config": {},
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "ExceptionsList",
+          "target": "ExceptionsList"
+        },
+        {
+          "pattern": "Exceptions({key}):?query:",
+          "name": "ExceptionPage",
+          "target": "ExceptionPage"
+        }
+      ],
+      "targets": {
+        "ExceptionsList": {
+          "type": "Component",
+          "id": "ExceptionsList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/Exceptions",
+              "initialLoad": "Enabled",
+              "views": {
+                "showCounts": true,
+                "paths": [
+                  {
+                    "key": "decision",
+                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#decision"
+                  },
+                  {
+                    "key": "parked",
+                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#parked"
+                  },
+                  {
+                    "key": "closed",
+                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#closed"
+                  }
+                ]
+              },
+              "navigation": {
+                "Exceptions": {
+                  "detail": {
+                    "route": "ExceptionPage"
+                  }
+                }
+              },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "personalization": true,
+                    "disableCopyToClipboard": true
+                  }
+                }
+              },
+              "variantManagement": "None"
+            }
+          }
+        },
+        "ExceptionPage": {
+          "type": "Component",
+          "id": "ExceptionPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/Exceptions",
+              "sectionLayout": "Page",
+              "controlConfiguration": {
+                "findings/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "personalization": false,
+                    "enableExport": false,
+                    "disableCopyToClipboard": true,
+                    "isSearchable": false
+                  }
+                },
+                "options/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "personalization": false,
+                    "enableExport": false,
+                    "disableCopyToClipboard": true,
+                    "isSearchable": false
+                  }
+                },
+                "lines/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "personalization": false,
+                    "enableExport": false,
+                    "disableCopyToClipboard": true,
+                    "isSearchable": false
+                  }
+                },
+                "messages/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "personalization": false,
+                    "enableExport": false,
+                    "disableCopyToClipboard": true,
+                    "isSearchable": false
+                  }
+                },
+                "decisions/@com.sap.vocabularies.UI.v1.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "selectionMode": "None",
+                    "personalization": false,
+                    "enableExport": false,
+                    "disableCopyToClipboard": true,
+                    "isSearchable": false
+                  }
+                },
+                "@com.sap.vocabularies.UI.v1.FieldGroup#proposal": {
+                  "fields": {
+                    "DataField::Rationale": {
+                      "formatOptions": {
+                        "textMaxCharactersDisplay": 2000,
+                        "textLinesEdit": 8
+                      }
+                    }
+                  }
+                },
+                "@com.sap.vocabularies.UI.v1.FieldGroup#release": {
+                  "fields": {
+                    "DataField::ReleaseReason": {
+                      "formatOptions": {
+                        "textMaxCharactersDisplay": 2000,
+                        "textLinesEdit": 8
+                      }
+                    },
+                    "DataField::Warning": {
+                      "formatOptions": {
+                        "textMaxCharactersDisplay": 2000,
+                        "textLinesEdit": 8
+                      }
+                    }
+                  }
+                },
+                "@com.sap.vocabularies.UI.v1.FieldGroup#draft": {
+                  "fields": {
+                    "DataField::DraftMessage": {
+                      "formatOptions": {
+                        "textMaxCharactersDisplay": 2000,
+                        "textLinesEdit": 8
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  },
+  "sap.cloud": {
+    "public": true,
+    "service": "ap.exceptions"
+  }
+}

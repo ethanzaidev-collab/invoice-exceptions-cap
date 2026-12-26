@@ -1,0 +1,28 @@
+name: ui
+
+# Apart from the tests, because this one depends on SAP's content delivery network
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  storyboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - run: pip install playwright==1.66.0
+      - name: Play the story in Chrome
+        run: python test/ui/storyboard.py

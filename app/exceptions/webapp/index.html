@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Invoice Exceptions</title>
+    <style>
+      html, body, body > div { height: 100%; }
+    </style>
+    <!--
+      SAPUI5 is loaded from SAP's content delivery network and is not part of this repository. It is SAP software
+      under SAP's own licence. The version is a long-term maintenance release.
+    -->
+    <script
+      id="sap-ui-bootstrap"
+      src="https://ui5.sap.com/1.148.15/resources/sap-ui-core.js"
+      data-sap-ui-theme="sap_horizon"
+      data-sap-ui-compat-version="edge"
+      data-sap-ui-async="true"
+      data-sap-ui-language="en"
+      data-sap-ui-resource-roots='{ "ap.exceptions": "./" }'
+      data-sap-ui-on-init="module:sap/ui/core/ComponentSupport"
+      data-sap-ui-frame-options="trusted"
+    ></script>
+  </head>
+  <body class="sapUiBody sapUiSizeCompact">
+    <div
+      data-sap-ui-component
+      data-name="ap.exceptions"
+      data-id="container"
+      data-settings='{ "id": "ap.exceptions" }'
+      data-height="100%"
+      data-handle-validation="true"
+    ></div>
+  </body>
+</html>

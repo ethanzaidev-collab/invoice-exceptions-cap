@@ -97,8 +97,7 @@ async function report(): Promise<void> {
     threads: [...new Set((await all('ap.AgentCheckpoints')).map((row) => byId.get(row.threadId)))].sort(),
     failures: (await all('ap.AgentRuns')).filter((row) => row.LastError).length,
   }
-  const asked = (await all('ap.erp.PostingRequests')).reduce((sum, row) => sum + Number(row.Requests), 0)
-  process.stdout.write(`REPORT ${JSON.stringify({ seen, asked })}\n`)
+  process.stdout.write(`REPORT ${JSON.stringify(seen)}\n`)
 }
 
 const [mode, ...rest] = process.argv.slice(2)

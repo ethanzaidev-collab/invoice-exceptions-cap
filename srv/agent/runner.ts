@@ -33,9 +33,17 @@ export class Runner {
 
   /** Works off everything that is open for one exception. Never throws: what fails is kept and tried again later. */
   async work(exceptionId: string, options: { force?: boolean } = {}): Promise<void> {
+    try {
+      await this.workOff(exceptionId, options.force ?? true)
+    } catch (error) {
+      LOG.error(`Exception ${exceptionId}:`, error)
+    }
+  }
+
+  private async workOff(exceptionId: string, force: boolean): Promise<void> {
     for (;;) {
       if (!(await this.nextDecision(exceptionId))) return
-      if (!(await this.claim(exceptionId, options.force ?? true))) return
+      if (!(await this.claim(exceptionId, force))) return
       let done = false
       try {
         for (let next = await this.nextDecision(exceptionId); next; next = await this.nextDecision(exceptionId)) {

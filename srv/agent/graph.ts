@@ -7,12 +7,12 @@
  *   writeDraft   model   wording of the message, with placeholders for every figure
  *   publish      code    puts the proposal in front of a person
  *   awaitPerson  person  interrupt(): analyse again, pick another action, send back, approve
- *   recheck      code    is it still what was approved?
- *   execute      code    posts through the ERP port, once for each invoice
+ *   execute      code    is it still what was approved, and may it be? Posts through the ERP port, once
  *   settle       code    closes the exception, or parks it
  *
  * The person's decision is stored before the graph hears of it (srv/exception-service.ts), so the resume value is
- * only the messenger. execute looks at who decided and on what once more before anything is posted.
+ * only the messenger. Looking again and posting are one node on purpose: if posting fails and is tried again hours
+ * later, the facts are read again as well.
  */
 import { Annotation, END, interrupt, START, StateGraph, type BaseCheckpointSaver } from '@langchain/langgraph'
 import { refusalFor } from '../domain/authority.js'
@@ -97,21 +97,18 @@ export function buildGraph({ erp, model, checkpointer }: Dependencies) {
       return {}
     })
 
-    .addNode('recheck', async ({ invoiceId, letter, proposal, decision }) => {
-      // Asked first: if the process died after the ERP had posted, the invoice would look like its own duplicate
+    .addNode('execute', async ({ invoiceId, letter, proposal, decision, proposer }) => {
+      const { action } = proposal.chosen
       const facts = await loadFacts(erp, invoiceId)
-      const document = posts(proposal.chosen.action) ? await erp.findPosting(postingKey(facts)) : null
-      if (document) return { document }
-      const now = propose(facts, letter!, proposal.chosen.action)
-      const changed = now.digest !== proposal.digest || decision.proposalDigest !== proposal.digest
-      return changed ? { facts, changed } : { document: null }
-    })
+      // Asked first: if the process died after the ERP had posted, the invoice would look like its own duplicate
+      const earlier = posts(action) ? await erp.findPosting(postingKey(facts)) : null
+      if (earlier) return { document: earlier, changed: false }
 
-    .addNode('execute', async ({ facts, proposal, decision, proposer }) => {
+      if (propose(facts, letter!, action).digest !== proposal.digest) return { document: null, changed: true }
       await assertReleased(proposal, decision, proposer)
-      if (!posts(proposal.chosen.action)) return { document: null }
+      if (!posts(action)) return { document: null, changed: false }
       try {
-        return { document: await erp.postInvoice(postingRequest(facts, proposal)) }
+        return { document: await erp.postInvoice(postingRequest(facts, proposal)), changed: false }
       } catch (error) {
         if (error instanceof ErpConflict) return { document: null, changed: true }
         throw error
@@ -132,15 +129,10 @@ export function buildGraph({ erp, model, checkpointer }: Dependencies) {
     .addConditionalEdges(
       'awaitPerson',
       ({ decision }) =>
-        ({ ANALYSE: 'loadFacts', CHOOSE: 'propose', SEND_BACK: 'sendBack', APPROVE: 'recheck' })[decision.kind],
-      ['loadFacts', 'propose', 'sendBack', 'recheck']
+        ({ ANALYSE: 'loadFacts', CHOOSE: 'propose', SEND_BACK: 'sendBack', APPROVE: 'execute' })[decision.kind],
+      ['loadFacts', 'propose', 'sendBack', 'execute']
     )
     .addEdge('sendBack', 'awaitPerson')
-    .addConditionalEdges(
-      'recheck',
-      ({ document, changed }) => (document ? 'settle' : changed ? 'readMessage' : 'execute'),
-      ['settle', 'readMessage', 'execute']
-    )
     .addConditionalEdges('execute', ({ changed }) => (changed ? 'loadFacts' : 'settle'), ['loadFacts', 'settle'])
     .addConditionalEdges(
       'settle',

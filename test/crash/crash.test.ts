@@ -20,7 +20,7 @@ after(() => rmSync(folder, { recursive: true, force: true }))
 interface Result {
   signal: NodeJS.Signals | null
   code: number | null
-  report: { seen: Record<string, unknown>; asked: number } | null
+  report: Record<string, unknown> | null
   output: string
 }
 
@@ -88,8 +88,6 @@ describe('Killed at every moment', () => {
       const undisturbed = await run(calm, ['act', ...steps])
       assert.ok(undisturbed.report, undisturbed.output)
 
-      let askedTwice = 0
-      const total = moments.length
       await inParallel(moments, async (line) => {
         const moment = line.split(' ')[0]!
         const file = join(folder, `${id}-${moment}.db`)
@@ -98,11 +96,10 @@ describe('Killed at every moment', () => {
         assert.equal(killed.signal, 'SIGKILL', `${line}: ${killed.output}`)
         const end = await run(file, ['recover', ...steps])
         assert.ok(end.report, `${line}: ${end.output}`)
-        assert.deepEqual(end.report.seen, undisturbed.report!.seen, `killed at ${line}`)
-        if (end.report.asked > undisturbed.report!.asked) askedTwice += 1
+        assert.deepEqual(end.report, undisturbed.report, `killed at ${line}`)
         for (const suffix of ['', '-wal', '-shm']) rmSync(file + suffix, { force: true })
       })
-      t.diagnostic(`${total} moments, the ERP was asked twice in ${askedTwice}`)
+      t.diagnostic(`${moments.length} moments`)
       assert.ok(moments.length > 10)
     })
 })

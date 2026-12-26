@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { beforeEach, describe, it } from 'node:test'
-import { act, call, choose, db, read, startOver, type User } from './server.js'
+import cds from '@sap/cds'
+import { act, call, choose, db, read, resetData, startOver, type User } from './server.js'
 
 const postings = () => db.all('ap.erp.PostingRequests')
 
@@ -43,6 +44,17 @@ describe('The demo data', () => {
   })
 })
 
+describe('An invoice that cannot be looked at', () => {
+  it('does not keep the others from being taken in', async () => {
+    await resetData()
+    // The stand-in does not convert units, so it refuses to say how much of this order has arrived
+    await db.update('ap.erp.GoodsReceiptItems', { PurchaseOrder: '4500001001' }, { EntryUnit: 'KG' })
+    const { status, body } = await call('clara', 'POST', '/exceptions/checkIncomingInvoices', {})
+    assert.deepEqual([status, body.checked, body.matched, body.exceptions, body.failed], [200, 12, 2, 10, 1])
+    assert.equal((await db.all('ap.IncomingInvoices', { ID: 'R-26-0001' }))[0]!.MatchStatus, 'RECEIVED')
+  })
+})
+
 describe('An approval', () => {
   beforeEach(startOver)
 
@@ -76,6 +88,23 @@ describe('An approval', () => {
     assert.ok(answers.every((answer) => [204, 409, 412].includes(answer.status)), answers.map((answer) => answer.status).join())
     assert.deepEqual((await postings()).map((row) => row.Requests), [1])
     assert.equal((await read('R-26-0003')).decisions.filter((decision) => decision.kind === 'APPROVE').length, 1)
+  })
+
+  it('gives way to another one that got in between reading and writing', async () => {
+    // SQLite runs one transaction at a time, other databases do not. This puts the other one in the gap.
+    let meanwhile = ''
+    cds.db.before('UPDATE', 'ap.InvoiceExceptions', async () => {
+      const change = meanwhile
+      meanwhile = ''
+      if (change) await cds.db.run(`UPDATE ap_InvoiceExceptions SET ${change} WHERE Invoice = 'R-26-0003'`)
+    })
+    for (const change of ['version = version + 1', "status_code = 'RELEASED'", 'lastDecision = lastDecision + 1']) {
+      meanwhile = change
+      const answer = await act('adam', 'R-26-0003', 'approve')
+      assert.deepEqual([answer.status, meanwhile], [409, ''], change)
+    }
+    assert.equal((await postings()).length, 0)
+    assert.equal((await act('adam', 'R-26-0003', 'approve')).status, 204)
   })
 
   it('has to name the version it is for', async () => {

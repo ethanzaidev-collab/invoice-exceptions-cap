@@ -84,6 +84,7 @@ service ExceptionService {
     checked    : Integer;
     matched    : Integer;
     exceptions : Integer;
+    failed     : Integer;
   };
 }
 

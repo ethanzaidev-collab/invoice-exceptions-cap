@@ -42,7 +42,10 @@ interface OptionRow {
 
 export class ExceptionService extends cds.ApplicationService {
   override async init(): Promise<void> {
-    this.on('checkIncomingInvoices', async (req: Request) => checkIncoming(await agent(), req.user.id))
+    this.on('checkIncomingInvoices', async (req: Request) => {
+      const companyCodes = [(req.user.attr as Record<string, string | string[]>).CompanyCode ?? []].flat()
+      return checkIncoming(await agent(), req.user.id, companyCodes)
+    })
 
     this.on('analyse', 'Exceptions', async (req: Request) => {
       const row = await this.exceptionOf(req)

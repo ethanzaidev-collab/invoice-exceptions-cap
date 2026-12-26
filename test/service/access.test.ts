@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import cds from '@sap/cds'
 import { before, describe, it } from 'node:test'
-import { act, call, choose, db, read, startOver, type User } from './server.js'
+import { act, call, choose, db, read, resetData, startOver, type User } from './server.js'
 
 const USERS: User[] = ['clara', 'adam', 'carla', 'sven', 'iris', 'nina', 'stranger', null]
 const WORKBENCH = new Set<User>(['clara', 'adam', 'carla', 'sven', 'iris'])
@@ -147,6 +147,15 @@ describe('Access', () => {
         (await call('sven', 'GET', `/exceptions/Exceptions(${german.ID})${path}`)).body.value?.length === 0, path)
     assert.equal((await act('sven', 'R-26-0003', 'sendBack', { Note: 'x' })).status, 403)
     assert.equal((await choose('carla', 'R-26-0005', 'ASK_PURCHASING')).status, 403)
+  })
+
+  it('to incoming invoices ends there too: a clerk takes in those of the own company codes', async () => {
+    await resetData()
+    const { body } = await call('carla', 'POST', '/exceptions/checkIncomingInvoices', {})
+    assert.equal(body.checked, 10)
+    const left = await db.all('ap.IncomingInvoices', { MatchStatus: 'RECEIVED' })
+    assert.deepEqual(left.map((row) => row.CompanyCode), ['SG10', 'SG10', 'SG10'])
+    await startOver()
   })
 
   it('does not reach beyond the services through an association', () => {

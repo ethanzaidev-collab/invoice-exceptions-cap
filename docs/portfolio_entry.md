@@ -18,15 +18,15 @@ SAP CAP and AI developer (personal demo project, built end to end)
 
 ## Description
 
-A workbench for supplier invoices that fail the three-way match, on SAP CAP (TypeScript, OData V4) with SAP Fiori elements. Code finds the differences, applies tolerances and lists the allowed actions. A LangGraph.js agent reads the supplier's message and proposes one; a clerk or approver releases it, never whoever placed the order. Each invoice is posted once, also when the process is killed: 232 moments tried, none went wrong. GPT-6.2 Sol sorted 89 of 90 unseen letters correctly. Personal demo, synthetic data, local ERP stand-in; not run on an SAP system.
+A workbench for supplier invoices that fail the three-way match, on SAP CAP (TypeScript, OData V4) with SAP Fiori elements. Code finds the differences, applies tolerances and lists the allowed actions. A LangGraph.js agent reads the supplier's message and proposes one; a clerk or approver releases it, never whoever placed the order. Each invoice is posted once, also when the process is killed: 232 moments tried, none went wrong. GPT-6.2 Sol sorted 89 of 90 unseen letters correctly. Personal demo, synthetic data, local ERP stand-in; tested on SAP HANA express, not run on S/4HANA.
 
-(563 characters, plain text)
+(585 characters, plain text)
 
 Shorter:
 
-Invoices that fail the three-way match, on SAP CAP and Fiori elements. Code decides amounts and permissions, a LangGraph.js agent proposes, a person approves, and each invoice is posted once even after a crash. Personal demo, synthetic data, ERP stand-in, not run on an SAP system.
+Invoices that fail the three-way match, on SAP CAP and Fiori elements. Code decides amounts and permissions, a LangGraph.js agent proposes, a person approves, and each invoice is posted once even after a crash. Personal demo, synthetic data, ERP stand-in, not run on S/4HANA or SAP BTP.
 
-(281 characters)
+(286 characters)
 
 ## Skills to tag
 
@@ -56,6 +56,6 @@ Too long for the portfolio form. For a proposal, a cover letter or a profile tha
 
 **Result.** The match agrees with a second, independently written one on 20,000 generated invoices. All 8,192 combinations of findings lead to exactly the actions in the published table. The process was killed at 232 moments, before and after everything it writes, and ended as if nothing had happened each time; two bugs were found that way and fixed. Every user was tried on every entity and operation of the services. Asked once about 90 letters it had not seen, GPT-6.2 Sol sorted 89 correctly, and all 24 that announced new bank details or tried to get around a check were flagged.
 
-**Stack.** SAP CAP 10, TypeScript, OData V4, SAP Fiori elements, LangGraph.js, SQLite; build artefacts for SAP HANA and SAP BTP.
+**Stack.** SAP CAP 10, TypeScript, OData V4, SAP Fiori elements, LangGraph.js, SQLite, SAP HANA (express edition, in tests); build artefacts for SAP BTP.
 
-This is a personal demo project on synthetic data. It has not run against an SAP system: the ERP is a local stand-in, and nothing was deployed to SAP BTP.
+This is a personal demo project on synthetic data. It has not run against S/4HANA: the ERP is a local stand-in. The database part ran on SAP HANA, express edition, on one machine; nothing was deployed to SAP BTP.

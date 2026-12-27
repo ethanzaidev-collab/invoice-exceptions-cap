@@ -2,6 +2,9 @@
  * The process is killed (SIGKILL) before and after every transaction in which the agent or the ERP stand-in writes
  * something, one moment for each run. Another process then does what the application does when it starts, and carries on with the story. In the end,
  * everything anybody can see has to be the same as in a run that nobody disturbed.
+ *
+ * On SQLite each run gets a copy of a prepared database file. tools/hana.js sets IEC_HANA to the settings of a few
+ * empty containers in SAP HANA; there each run prepares one of them anew.
  */
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -14,6 +17,9 @@ import type { Step } from './worker.js'
 
 const WORKER = fileURLToPath(new URL('./worker.ts', import.meta.url))
 const ROOT = fileURLToPath(new URL('../..', import.meta.url))
+/** Settings of the containers that are not in use */
+const containers: string[] = JSON.parse(process.env.IEC_HANA ?? '[]')
+const isHana = containers.length > 0
 const folder = mkdtempSync(join(tmpdir(), 'invoice-exceptions-'))
 after(() => rmSync(folder, { recursive: true, force: true }))
 
@@ -28,7 +34,7 @@ function run(file: string, args: string[], env: Record<string, string> = {}): Pr
   return new Promise((resolve) => {
     const child = spawn(process.execPath, ['--import', 'tsx', '--import', join(ROOT, 'test/setup.js'), WORKER, ...args], {
       cwd: ROOT,
-      env: { ...process.env, NODE_TEST_CONTEXT: '', CDS_CONFIG: JSON.stringify({ requires: { db: { credentials: { url: file } } } }), ...env },
+      env: { ...process.env, NODE_TEST_CONTEXT: '', CDS_CONFIG: isHana ? file : JSON.stringify({ requires: { db: { credentials: { url: file } } } }), ...env },
     })
     let output = ''
     child.stdout.on('data', (chunk: Buffer) => (output += chunk.toString()))
@@ -62,7 +68,7 @@ async function inParallel<T>(items: T[], work: (item: T) => Promise<void>): Prom
   const worker = async () => {
     for (let item = queue.shift(); item !== undefined; item = queue.shift()) await work(item)
   }
-  await Promise.all(Array.from({ length: Math.max(2, Math.min(16, availableParallelism())) }, worker))
+  await Promise.all(Array.from({ length: isHana ? containers.length : Math.max(2, Math.min(16, availableParallelism())) }, worker))
 }
 
 describe('Killed at every moment', () => {
@@ -73,31 +79,44 @@ describe('Killed at every moment', () => {
   ] as ((typeof STORIES)[number] & { before?: Step })[])
     it(name, async (t) => {
       const id = ++story
-      const template = join(folder, `${id}.db`)
-      const prepared = await run(template, ['setup'], { ONLY: only, ...(takeIn === false && { TAKE_IN: 'no' }) })
-      assert.equal(prepared.code, 0, prepared.output)
-      if (name === 'an approval turns out to be void') assert.equal((await run(template, ['act', JSON.stringify(CHANGED)])).code, 0)
+      const prepare = async (file: string) => {
+        const prepared = await run(file, ['setup'], { ONLY: only, ...(takeIn === false && { TAKE_IN: 'no' }) })
+        assert.equal(prepared.code, 0, prepared.output)
+        if (name === 'an approval turns out to be void') assert.equal((await run(file, ['act', JSON.stringify(CHANGED)])).code, 0)
+        return file
+      }
+      const template = isHana ? '' : await prepare(join(folder, `${id}.db`))
+      /** A database as it was before the step */
+      const fresh = async (suffix: string) => {
+        if (isHana) return prepare(containers.pop()!)
+        const file = join(folder, `${id}-${suffix}.db`)
+        copyDatabase(template, file)
+        return file
+      }
+      const done = (file: string) => {
+        if (isHana) containers.push(file)
+        else for (const suffix of ['', '-wal', '-shm']) rmSync(file + suffix, { force: true })
+      }
 
       const steps = then.map((next) => JSON.stringify(next))
-      const calm = join(folder, `${id}-calm.db`)
+      const calm = await fresh('calm')
       const trace = join(folder, `${id}.trace`)
-      copyDatabase(template, calm)
       const first = await run(calm, ['act', JSON.stringify(step)], { IEC_FAULT_TRACE: trace })
       assert.equal(first.code, 0, first.output)
       const moments = readFileSync(trace, 'utf8').trim().split('\n')
       const undisturbed = await run(calm, ['act', ...steps])
       assert.ok(undisturbed.report, undisturbed.output)
+      done(calm)
 
       await inParallel(moments, async (line) => {
         const moment = line.split(' ')[0]!
-        const file = join(folder, `${id}-${moment}.db`)
-        copyDatabase(template, file)
+        const file = await fresh(moment)
         const killed = await run(file, ['act', JSON.stringify(step)], { IEC_KILL_AT: moment })
         assert.equal(killed.signal, 'SIGKILL', `${line}: ${killed.output}`)
         const end = await run(file, ['recover', ...steps])
         assert.ok(end.report, `${line}: ${end.output}`)
         assert.deepEqual(end.report, undisturbed.report, `killed at ${line}`)
-        for (const suffix of ['', '-wal', '-shm']) rmSync(file + suffix, { force: true })
+        done(file)
       })
       t.diagnostic(`${moments.length} moments`)
       assert.ok(moments.length > 10)

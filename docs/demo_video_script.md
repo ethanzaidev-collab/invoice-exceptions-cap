@@ -2,6 +2,8 @@
 
 The recorded video is `docs/demo.mp4` (1 min 49 s, 1920x1080, no sound, captions on screen). It was made by driving the real app in Chrome with a script (`tools/demo/record.py`) and saving what the browser painted. Nothing is staged. Each of the three people has a browser window of their own. The wait for the model is cut short (36 s of waiting became 3 s), and the end card says so.
 
+The end card says that the project never ran on SAP HANA. That was so when it was recorded; the database part has since run there, see the README.
+
 The suppliers' messages were read and the drafts worded live by GPT-6.2 Sol on the author's own ChatGPT plan: 19 requests for the take that is the film. The app speaks to an OpenAI address with an API key. For the recording that address is a small bridge on the same machine (`tools/demo/serve.ts`), which passes each request on through the sign-in of `tools/chatgpt`. A plan serves the person who signed in, so this is for recording and not a way to run the workbench.
 
 ## What it shows

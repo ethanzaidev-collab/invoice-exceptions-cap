@@ -1,7 +1,7 @@
 /**
  * LangGraph checkpoints in the CAP database. LangChain's own savers bring a database driver each (SQLite, PostgreSQL,
  * MongoDB, Redis). This one goes through CQL, so the agent's state is in the same database as the exceptions, whichever
- * one CAP is configured for. It has run on SQLite; for SAP HANA only the tables have been generated.
+ * one CAP is configured for. It has run on SQLite and on SAP HANA, express edition.
  *
  * npm run test:checkpointer puts it through LangGraph's own conformance suite. One test is left out there, as the
  * suite itself does for LangChain's memory, SQLite and MongoDB savers: checkpoints are stored whole, not as deltas.

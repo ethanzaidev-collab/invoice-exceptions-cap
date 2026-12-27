@@ -4,12 +4,13 @@
 
 Supplier invoices that do not agree with their purchase order land here. The app says what is wrong, proposes what to do, and posts only after somebody who may has approved it. Built on SAP CAP (Node.js, TypeScript, OData V4) and SAP Fiori elements; the agent runs on LangGraph.js. Code decides every amount, tolerance and permission. The model only reads the supplier's message and words the reply.
 
-> *This is a personal demo project on synthetic data.* **It has never run against an SAP system**: no S/4HANA, no SAP BTP, no SAP HANA. The company, suppliers, orders and invoices are invented, and the ERP is a stand-in in this repository.
+> *This is a personal demo project on synthetic data.* **It has never run against S/4HANA or on SAP BTP.** Its database part has run on SAP HANA, express edition, on one machine. The company, suppliers, orders and invoices are invented, and the ERP is a stand-in in this repository.
 
 | | |
 |---|---|
 | Really ran, on one machine | CAP server and OData services on SQLite, the agent, the ERP stand-in, all tests, the Fiori elements app in Chrome |
-| Built, not run | HANA tables and views (`cds build --production`), the deployment archive (`mbt build`) |
+| Ran on SAP HANA, express edition 2.0 SPS 08, in Docker | all 33 tables and 24 views, put there by `@sap/hdi-deploy`; the service, checkpointer and crash tests ([how](#on-sap-hana)) |
+| Built, not run | the deployment archive (`mbt build`) |
 | Written, only checked against the model | `mta.yaml`, `xs-security.json`, the app router's routes |
 | Asked for real | GPT-6.2 Sol, through a ChatGPT plan, with invented letters |
 | Written from documentation, tested against a local server only | the connections with an API key, to Claude and OpenAI models |
@@ -169,15 +170,34 @@ npm run build && npm run test:build && npm run build:mta
 
 All of it runs offline, apart from the installs of the last step. The page has its own test in Chrome, `test/ui/storyboard.py`, which needs the network and `pip install playwright==1.66.0`.
 
+### On SAP HANA
+
+```bash
+ACCEPT_SAP_LICENSE=yes npm run hana start    # read the license first: https://hub.docker.com/r/saplabs/hanaexpress
+npm run build && npm run hana prepare
+npm run hana test
+```
+
+This starts SAP HANA, express edition, in Docker (Linux, 8 GB of free memory), makes HDI containers, deploys `gen/db` into them with the deployer that `mta.yaml` names, and runs the tests again with their data there. Run on 2026-12-27:
+
+| | |
+|---|---|
+| Deployment | 71 files, no warning |
+| Services: access, decisions, posting, hostile input | 50 of 50 |
+| LangGraph's conformance suite for checkpointers | 719 of 720, the last one skipped as above |
+| Killed at 232 moments in 6 stories | the same end as undisturbed, every time |
+
+It was worth doing. SQLite lets one writer in at a time, HANA locks rows. Of ten requests that posted under the same key at the same moment, HANA's unique key let one through, as it should, but the others got a database error in place of the document that was posted. Such a transaction now starts over.
+
 ## Known limits
 
-- **No SAP system was involved.** Whether the HANA artefacts deploy, whether the app starts on BTP, and how a real ERP answers is unknown.
+- **No S/4HANA and no SAP BTP were involved.** Whether the app starts on BTP and how a real ERP answers is unknown. HANA was the express edition on one machine; HANA Cloud, which BTP offers, was not tried.
 - **The match is simpler than Logistics Invoice Verification.** No matching for each single delivery note (GR-based invoice verification), no lower limits, no conversion of units or currencies, no planned delivery costs, no down payments, no service entry sheets, no subsequent debits or credits, no withholding or non-deductible tax.
 - **Invoices that match are only marked.** Posting them is left to the ERP's normal process. Their quantities count until the ERP reports them as posted.
 - **One limit for each company code.** There is no release strategy with several levels, and no substitute for an absent approver.
 - **Roles and company codes are not tied together.** Who is a clerk for one company code and an approver for another is both for both.
 - **Duplicates are found by number.** The same invoice under another number is not noticed.
-- **SQLite stores decimals as floating point.** That is exact for the 14 digits used here. Two servers on one database have not been tried, only two workers in one process.
+- **SQLite stores decimals as floating point.** That is exact for the 14 digits used here. Two servers on one database have not been tried, only two workers in one process, and ten simultaneous postings on HANA.
 - **The audit log is append-only by convention.** No service changes it; a database administrator can.
 - **Offline mode is not an AI model.** It knows the demo messages and little else.
 - **English only.** Labels and messages are in `_i18n`, code lists can be translated, but explanations are stored in English.

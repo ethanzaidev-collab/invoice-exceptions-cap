@@ -11,7 +11,8 @@ const initializer: CheckpointSaverTestInitializer<CdsCheckpointSaver> = {
   async beforeAll() {
     const csn = await cds.load('*')
     cds.model = cdsAny.compile.for.nodejs(csn)
-    await cdsAny.deploy(csn).to(await cds.connect.to('db'))
+    const db = await cds.connect.to('db')
+    if (db.kind !== 'hana') await cdsAny.deploy(csn).to(db) // there, tools/hana.js has deployed the tables
   },
   async createCheckpointer() {
     await cds.tx({ user: cds.User.privileged } as never, (async () => {

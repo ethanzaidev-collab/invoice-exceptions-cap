@@ -92,7 +92,7 @@ export default class ErpStandIn extends cds.Service implements ErpPort {
 
   async postInvoice(request: PostingRequest): Promise<PostedDocument> {
     return transaction('ERP post invoice', async () => {
-      // Writing first takes the lock, so two requests with one key cannot both find nothing
+      // Two requests with one key: on SQLite the second waits here, on SAP HANA its INSERT fails and it starts over
       await UPDATE.entity('ap.erp.PostingRequests').set`Requests = Requests + 1`.where({ PostingKey: request.postingKey })
       const earlier = await readRequest(request.postingKey)
       if (earlier) {

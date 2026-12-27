@@ -1,6 +1,7 @@
 /** The last stretch: what reaches the ERP, how often, and what happens if it does not answer. */
 import assert from 'node:assert/strict'
 import { afterEach, beforeEach, describe, it } from 'node:test'
+import cds from '@sap/cds'
 import { agent, replaceAgent } from '../../srv/agent/index.js'
 import { assertReleased, buildGraph, postingRequest } from '../../srv/agent/graph.js'
 import { CdsCheckpointSaver } from '../../srv/agent/checkpointer.js'
@@ -9,6 +10,7 @@ import { propose } from '../../srv/agent/proposal.js'
 import { Runner } from '../../srv/agent/runner.js'
 import type { Decision } from '../../srv/agent/store.js'
 import { ErpConflict, type ErpPort } from '../../srv/erp/port.js'
+import { transaction } from '../../srv/lib/transaction.js'
 import { act, db, read, startOver } from './server.js'
 
 /** The real stand-in, with some of its methods replaced. */
@@ -48,6 +50,23 @@ describe('The ERP port', () => {
     assert.deepEqual(await erp.findPosting(request.postingKey), answers[0])
     assert.equal(await documents(), BEFORE + 2)
     assert.equal((await db.all('ap.erp.PostingRequests'))[0]!.Requests, 10)
+  })
+  it('starts over when somebody else was first to use a key, as happens where writers do not wait for each other', async () => {
+    let attempts = 0
+    const row = { PostingKey: 'race', SupplierInvoice: '1', FiscalYear: '2026', RequestHash: 'x' }
+    await db.insert('ap.erp.PostingRequests', row)
+    const outcome = await transaction('test', async () => {
+      attempts += 1
+      if (attempts < 3) await cds.ql.INSERT.into('ap.erp.PostingRequests').entries(row)
+      return 'done'
+    })
+    assert.deepEqual([outcome, attempts], ['done', 3])
+    await assert.rejects(
+      transaction('test', async () => {
+        await cds.ql.INSERT.into('ap.erp.PostingRequests').entries(row)
+      }),
+      /unique constraint/i
+    )
   })
   it('does not take the same key for something else', async () => {
     const { erp, request } = await requestFor('R-26-0003')

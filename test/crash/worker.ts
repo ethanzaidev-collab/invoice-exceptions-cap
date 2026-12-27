@@ -7,6 +7,7 @@
  *
  * The last two end by printing what everybody can see afterwards.
  */
+import { createRequire } from 'node:module'
 import cds from '@sap/cds'
 import { fileURLToPath } from 'node:url'
 import { agent } from '../../srv/agent/index.js'
@@ -36,7 +37,11 @@ async function setup(): Promise<void> {
   const csn = await cds.load('*')
   cds.model = cdsAny.compile.for.nodejs(csn)
   const db = await cds.connect.to('db')
-  await cdsAny.deploy(csn).to(db)
+  if (db.kind === 'hana') {
+    // The tables are there: empty them and put the demo data in, as the service tests do
+    const data = createRequire(import.meta.url)('@cap-js/cds-test/lib/data.js') as { reset(db: unknown): Promise<void> }
+    await data.reset(db)
+  } else await cdsAny.deploy(csn).to(db)
   const only = process.env.ONLY!.split(',')
   await inDb(async () => DELETE.from('ap.IncomingInvoices').where({ ID: { 'not in': only } } as never))
   if (process.env.TAKE_IN === 'no') return

@@ -53,6 +53,7 @@
     "test:crash": "node --import tsx --import ./test/setup.js --test test/crash/crash.test.ts",
     "eval": "tsx --env-file-if-exists=.env evals/run.ts",
     "plan": "tsx tools/chatgpt/cli.ts",
+    "hana": "node tools/hana.js",
     "build": "cds build --production",
     "test:build": "node tools/smoke-build.js",
     "build:mta": "mbt build -t gen/mta"
